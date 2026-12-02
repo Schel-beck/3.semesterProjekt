@@ -43,15 +43,10 @@ public class SecurityController implements ISecurityController {
             ObjectNode returnObject = objectMapper.createObjectNode(); // for sending json messages back to the client
             try {
                 UserDTO userDTO = ctx.bodyAsClass(UserDTO.class);
-                if (userDTO.getUsername() == null || userDTO.getUsername().isBlank()
-                        || userDTO.getPassword() == null || userDTO.getPassword().isEmpty()) {
-                    ctx.status(400).json(returnObject.put("msg", "Username and password are required"));
-                    return;
-                }
                 User verifiedUser = securityDAO.getVerifiedUser(userDTO.getUsername(), userDTO.getPassword());
                 if (verifiedUser == null) {
-                    ctx.status(401).json(returnObject.put("msg", "Invalid username or password"));
-                    return;
+                    ctx.status(401);
+                    ctx.json(returnObject.put("msg", "password does not match"));
                 }
                 UserDTO verifiedUserDto = new UserDTO(verifiedUser.getUsername(), verifiedUser.getPassWord());
                 String token = createToken(verifiedUserDto);

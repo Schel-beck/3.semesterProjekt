@@ -24,22 +24,19 @@ public class SecurityDAO {
 
     public User getVerifiedUser(String username, String password) throws ValidationException {
         EntityManager em = emf.createEntityManager();
-        try {
-            User user = em.createQuery("SELECT p FROM User p WHERE p.username = :username",
-                            User.class)
-                    .setParameter("username", username)
-                    .getResultStream()
-                    .findFirst()
-                    .orElse(null);
 
-            if (user == null || !user.verifyPassword(password)) {
-                log.warn("Invalid login credentials");
-                return null;
-            }
-            return user;
-        } finally {
-            em.close();
+        User user = em.createQuery("SELECT p FROM User p WHERE p.username = :username",
+                        User.class)
+                .setParameter("username", username)
+                .getSingleResult();
+
+
+        if (!user.verifyPassword(password)) {
+            log.warn("password dosent match");
+            return null;
         }
+        em.close();
+        return user;
     }
 
     public User createUser(CreateUserDTO createUserDTO) {
