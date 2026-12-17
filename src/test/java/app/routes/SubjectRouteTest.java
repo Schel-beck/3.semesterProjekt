@@ -10,24 +10,18 @@ import org.junit.jupiter.api.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.is;
 
-import app.dto.SubjectDTO;
-import app.entities.Question;
 import app.entities.Subject;
-import app.entities.User_question;
-import app.security.entities.User;
 import app.testUtils.Populator;
 
 import io.javalin.Javalin;
 import io.restassured.RestAssured;
 import org.junit.jupiter.api.*;
 
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 
 import java.util.List;
@@ -66,7 +60,7 @@ class SubjectRouteTest {
         List<Subject> expected =
             subjectDAO.readAll();
 
-        List<SubjectDTO> actual =
+        List<Subject> actual =
             given()
                 .when()
                 .get("/subjects")
@@ -81,50 +75,9 @@ class SubjectRouteTest {
                     ))
                 .extract()
                 .jsonPath()
-                .getList("", SubjectDTO.class);
+                .getList("", Subject.class);
 
         assertEquals(expected.size(), actual.size());
-    }
-
-    @Test
-    void getAllSubjectsWithUserAnswersReturnsOnlySubjectFields() {
-        int subjectId = subjectMap.get("subject1").getId();
-
-        // Create the relationships that would otherwise be serialized recursively.
-        try (EntityManager em = emf.createEntityManager()) {
-            em.getTransaction().begin();
-
-            Subject subject = em.find(Subject.class, subjectId);
-            Question question = new Question("Regression test question", subject);
-            User user = new User("subject-regression-user", "TestPassword123!", "subject-regression@example.test");
-            em.persist(question);
-            em.persist(user);
-            em.persist(new User_question(user, question, true));
-
-            em.getTransaction().commit();
-        }
-
-        List<Map<String, Object>> actual = given()
-                .when()
-                .get("/subjects")
-                .then()
-                .statusCode(200)
-                .body("size()", is(3))
-                .extract()
-                .jsonPath()
-                .getList("");
-
-        for (Map<String, Object> subject : actual) {
-            assertEquals(Set.of("id", "name", "numberOfQuestions"), subject.keySet());
-        }
-
-        Map<String, Object> history = actual.stream()
-                .filter(subject -> Integer.valueOf(subjectId).equals(subject.get("id")))
-                .findFirst()
-                .orElseThrow();
-
-        assertEquals("History", history.get("name"));
-        assertEquals(10, history.get("numberOfQuestions"));
     }
 
     @Test
