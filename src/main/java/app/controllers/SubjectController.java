@@ -53,7 +53,14 @@ public class SubjectController implements IController<SubjectDTO, Integer> {
      */
     @Override
     public void readAll(Context ctx) {
-        List<Subject> subjects = dao.readAll();
+        List<SubjectDTO> subjects = dao.readAll()
+                .stream()
+                .map(subject -> new SubjectDTO(
+                        subject.getId(),
+                        subject.getName(),
+                        subject.getNumberOfQuestions()
+                ))
+                .toList();
 
         ctx.json(subjects);
     }
