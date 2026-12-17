@@ -23,6 +23,7 @@ class InteractiveChatRouteTest {
             int port = app.port();
 
             given()
+                .baseUri("http://localhost")
                 .port(port)
                 .contentType("application/json")
                 .body("""
