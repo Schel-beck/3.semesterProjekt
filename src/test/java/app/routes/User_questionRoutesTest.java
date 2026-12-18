@@ -53,6 +53,30 @@ class User_questionRoutesTest {
     }
 
     @Test
+    void progressRequiresLogin() {
+        given().contentType("application/json").body("{\"questionIds\":[]}")
+            .post("/auth/progress").then().statusCode(401);
+    }
+
+    @Test
+    void progressMergesAcrossDevicesAndIsPrivate() {
+        var dao = new app.security.persistence.SecurityDAO(emf);
+        String name = java.util.UUID.randomUUID().toString();
+        String other = name + "b";
+        dao.createUser(new app.dto.CreateUserDTO(name + "@example.org", name, "Password123!"));
+        dao.createUser(new app.dto.CreateUserDTO(other + "@example.org", other, "Password123!"));
+        int first = userQuestionMap.get("userQuestion1").getQuestion().getId();
+        int second = userQuestionMap.get("userQuestion2").getQuestion().getId();
+
+        assertEquals(java.util.Set.of(first), dao.syncProgress(name, java.util.Set.of(first)));
+        dao.syncProgress(name, java.util.Set.of(second));
+        dao.syncProgress(name, java.util.Set.of(first));
+        assertEquals(java.util.Set.of(first, second), dao.syncProgress(name, java.util.Set.of()));
+        assertEquals(java.util.Set.of(), dao.syncProgress(other, java.util.Set.of()));
+        assertEquals(5, userQuestionDAO.readAll().size());
+    }
+
+    @Test
     void getAllUserQuestions() {
 
         List<User_question> expected =

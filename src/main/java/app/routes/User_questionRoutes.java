@@ -23,8 +23,8 @@ public class User_questionRoutes {
 
     public EndpointGroup getRoutes() {
         return () -> {
-            get("/user-questions", userQuestionController::readAll, Role.ANYONE);
-            get("/user-questions/{id}", userQuestionController::read, Role.ANYONE);
+            get("/user-questions", userQuestionController::readAll, Role.ADMIN);
+            get("/user-questions/{id}", userQuestionController::read, Role.ADMIN);
             post("/user-questions", userQuestionController::create,Role.ADMIN);
             put("/user-questions/{id}", userQuestionController::update, Role.ADMIN);
             delete("/user-questions/{id}", userQuestionController::delete, Role.ADMIN);

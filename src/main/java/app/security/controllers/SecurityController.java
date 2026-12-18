@@ -327,5 +327,28 @@ public class SecurityController implements ISecurityController {
             }
         };
     }
-}
 
+    public record Progress(Set<Integer> questionIds) {}
+
+    public void syncProgress(Context ctx) {
+        UserDTO account = ctx.attribute("user");
+        if (account == null || account.getUsername() == null) {
+            throw new UnauthorizedResponse("Login required");
+        }
+
+        Progress request = ctx.bodyAsClass(Progress.class);
+        Set<Integer> ids = request.questionIds();
+        if (ids == null || ids.size() > 2000 || ids.stream().anyMatch(id -> id == null || id < 1)) {
+            ctx.status(400).result("Invalid question IDs");
+            return;
+        }
+
+        try {
+            Set<Integer> saved = securityDAO.syncProgress(account.getUsername(), ids);
+            ctx.header("Cache-Control", "no-store");
+            ctx.json(new Progress(saved));
+        } catch (EntityNotFoundException e) {
+            throw new UnauthorizedResponse("Account no longer exists");
+        }
+    }
+}

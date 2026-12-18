@@ -44,7 +44,8 @@ public class Question {
         this.subject = subject;
     }
 
-    @OneToMany(mappedBy = "question", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JsonIgnore
+    @OneToMany(mappedBy = "question", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     //kig fetch type og cascade type
     private Set<User_question> user_question = new HashSet<>();
 

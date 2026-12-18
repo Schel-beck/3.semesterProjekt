@@ -27,6 +27,8 @@ public class SecurityRoutes {
                 get("/test", ctx->ctx.json(jsonMapper.createObjectNode().put("msg",  "Hello from Open Deployment")), Role.ANYONE);
                 post("/login", securityController.login(), Role.ANYONE);
                 post("/register", securityController.register(), Role.ANYONE);
+                before("/progress", securityController.authenticate());
+                post("/progress", securityController::syncProgress, Role.ANYONE);
                 before("/user/addrole", securityController.authenticate());
                 post("/user/addrole", securityController.addRole(), Role.ADMIN);
             });
